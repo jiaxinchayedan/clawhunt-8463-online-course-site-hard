@@ -1,0 +1,266 @@
+/* 木作周末（虚构品牌）· 四页共用样式
+   版式常量与 01-brief/需求原文.md 的「版式规范」一致，判据 V1–V3 按这些常量量。 */
+
+:root {
+  --bg: #F6F1EA;
+  --card: #FFFFFF;
+  --ink: #2B2118;
+  --muted: #6E5D4E;
+  --line: #E2D7C8;
+  --brand: #7A4A21;
+  --brand-soft: #F0E4D4;
+  --accent: #B3541E;
+  --danger: #B3261E;
+  --ok: #2E6B3E;
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+a { color: var(--brand); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* 内容区：最大 1152px，左右内边距 24px，内容净宽 1104px */
+.shell { max-width: 1152px; margin: 0 auto; padding: 0 24px; }
+
+.site-header { height: 64px; background: var(--card); border-bottom: 1px solid var(--line); }
+.header-inner { height: 64px; display: flex; align-items: center; justify-content: space-between; }
+.brand { font-size: 20px; font-weight: 700; color: var(--brand); }
+.site-nav { display: flex; align-items: center; gap: 24px; }
+.nav-link { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; color: var(--ink); }
+.nav-link.is-current { color: var(--brand); font-weight: 700; }
+
+/* 计数徽标：高 28px，内文字号 14px、行高 24px */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 14px;
+  background: var(--brand);
+  color: #FFFFFF;
+  font-size: 14px;
+  line-height: 24px;
+}
+
+.main { padding-top: 32px; padding-bottom: 48px; }
+.page-title { margin: 0; font-size: 28px; line-height: 36px; color: var(--ink); }
+.crumb { margin: 0 0 8px; font-size: 14px; color: var(--muted); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 20px;
+  border: 1px solid var(--brand);
+  border-radius: 8px;
+  background: var(--brand);
+  color: #FFFFFF;
+  font-size: 16px;
+  cursor: pointer;
+}
+.btn:hover { text-decoration: none; }
+.btn.is-disabled { border-color: #D9CFC3; background: #D9CFC3; color: var(--ink); cursor: not-allowed; }
+.btn-ghost { border-color: var(--line); background: #FFFFFF; color: var(--ink); }
+
+/* ---------- 列表页 ---------- */
+.toolbar {
+  margin-top: 24px;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.toolbar label { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+.toolbar select {
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+.toolbar .btn { height: 40px; }
+.hit-count { margin: 0 0 0 auto; font-size: 16px; color: var(--ink); }
+
+/* 栅格：3 列 × 352px，间距 24px */
+.card-grid {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(3, 352px);
+  gap: 24px;
+}
+.course-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.card-cover { display: block; width: 100%; height: 198px; border-radius: 12px 12px 0 0; object-fit: cover; }
+.card-body { padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.tag {
+  align-self: flex-start;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 12px;
+  background: var(--brand);
+  color: #FFFFFF;
+  font-size: 14px;
+  line-height: 24px;
+}
+.card-title { margin: 0; font-size: 20px; line-height: 28px; color: var(--ink); }
+.card-meta { margin: 0; font-size: 14px; line-height: 24px; color: var(--muted); }
+.card-chips { display: flex; gap: 8px; }
+.chip {
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 12px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 14px;
+  line-height: 24px;
+}
+.chip.is-soldout { background: #EFE9E1; color: var(--muted); }
+.card-link { margin-top: 4px; font-size: 14px; color: var(--accent); }
+
+.empty-state {
+  margin-top: 24px;
+  padding: 48px 24px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-align: center;
+}
+.empty-title { margin: 0; font-size: 20px; line-height: 28px; color: var(--ink); }
+.empty-text { margin: 8px 0 16px; font-size: 16px; line-height: 24px; color: var(--muted); }
+
+/* ---------- 详情页 ---------- */
+.course-layout {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: 560px 1fr;
+  gap: 32px;
+  align-items: start;
+}
+.detail-cover { display: block; width: 560px; height: 315px; border: 1px solid var(--line); border-radius: 12px; object-fit: cover; }
+.panel {
+  margin-top: 24px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 24px;
+}
+.panel-title { margin: 0; font-size: 20px; line-height: 28px; color: var(--ink); }
+.outline-list { margin: 12px 0 0; padding: 0; list-style: none; }
+.outline-list li { position: relative; padding-left: 20px; font-size: 16px; line-height: 24px; }
+.outline-list li::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 9px;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--brand);
+}
+.detail-right .tag { margin-bottom: 8px; }
+.session-group { margin-top: 12px; }
+.session-option {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #FFFFFF;
+  color: inherit;
+  font: inherit;
+  line-height: 24px;
+  text-align: left;
+  cursor: pointer;
+}
+.session-option[aria-checked="true"] {
+  border-color: var(--brand);
+  background: #FBF6EF;
+  box-shadow: 0 0 0 2px rgba(122, 74, 33, 0.16);
+}
+.session-option:disabled { opacity: 0.55; background: #F3EEE7; cursor: not-allowed; }
+.opt-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.opt-line + .opt-line { margin-top: 4px; }
+.opt-tag { height: 24px; padding: 0 10px; border-radius: 12px; background: var(--accent); color: #FFFFFF; font-size: 14px; line-height: 24px; }
+.opt-seats.is-soldout { color: var(--muted); }
+
+.current {
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--brand-soft);
+}
+.current-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.current-row + .current-row { margin-top: 8px; }
+.current-label { font-size: 14px; color: var(--muted); }
+.current-value { font-size: 20px; line-height: 28px; color: var(--ink); }
+.current .btn { margin-top: 16px; }
+
+/* ---------- 报名页 ---------- */
+.form-wrap { max-width: 640px; }
+.field { margin-top: 16px; }
+.field label { display: block; margin-bottom: 4px; font-size: 14px; color: var(--muted); }
+.field input,
+.field select {
+  display: block;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+.session-info { margin: 8px 0 0; font-size: 14px; line-height: 20px; color: var(--muted); }
+.field-error { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: var(--danger); }
+.notice { margin: 0 0 16px; padding: 12px 16px; border-radius: 12px; font-size: 16px; line-height: 24px; }
+.notice.is-ok { border: 1px solid #B9D8C2; background: #EAF3EC; color: var(--ok); }
+.notice.is-error { border: 1px solid #EBC3C0; background: #FBEDEC; color: var(--danger); }
+#submit-btn { margin-top: 24px; }
+
+/* ---------- 我的报名 ---------- */
+.record-table {
+  margin-top: 24px;
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 14px;
+}
+.record-table th,
+.record-table td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; word-break: break-word; }
+.record-table th { color: var(--muted); font-weight: 700; }
+.record-table tbody tr:last-child td { border-bottom: none; }
+
+.site-footer { padding: 24px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }

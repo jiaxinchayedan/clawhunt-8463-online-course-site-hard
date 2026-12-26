@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>报名 · 木作周末｜在线教育平台 · Visual Coding 网站开发 · 困难</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/woodshop.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="brand" href="index.html">木作周末</a>
+    <nav class="site-nav">
+      <a class="nav-link" href="index.html">课程列表</a>
+      <a class="nav-link is-current" href="enroll.html">报名</a>
+      <a class="nav-link" href="my.html">我的报名<span class="badge"><span id="enroll-count">0</span></span></a>
+    </nav>
+  </div>
+</header>
+
+<main class="shell main">
+  <h1 class="page-title">报名</h1>
+
+  <div class="form-wrap">
+    <form class="panel" id="enroll-form" novalidate>
+      <div class="notice" id="form-notice" hidden><span id="notice-text"></span></div>
+
+      <div class="field">
+        <label for="field-name">姓名</label>
+        <input type="text" id="field-name" name="name" maxlength="40" autocomplete="off" placeholder="2–20 个字符，不含数字">
+        <p class="field-error" id="err-name" hidden></p>
+      </div>
+
+      <div class="field">
+        <label for="field-phone">手机号</label>
+        <input type="tel" id="field-phone" name="phone" inputmode="numeric" autocomplete="off" placeholder="11 位手机号，以 1 开头">
+        <p class="field-error" id="err-phone" hidden></p>
+      </div>
+
+      <div class="field">
+        <label for="field-session">班期</label>
+        <select id="field-session" name="session">
+          <option value="">请选择班期</option>
+        </select>
+        <p class="session-info" id="session-info">选择班期后显示开课日、学费与余位</p>
+        <p class="field-error" id="err-session" hidden></p>
+      </div>
+
+      <div class="field">
+        <label for="field-level">基础程度</label>
+        <select id="field-level" name="level">
+          <option value="">请选择基础程度</option>
+          <option value="零基础">零基础</option>
+          <option value="做过简单手工">做过简单手工</option>
+          <option value="有木工基础">有木工基础</option>
+        </select>
+        <p class="field-error" id="err-level" hidden></p>
+      </div>
+
+      <button type="submit" class="btn" id="submit-btn">提交报名</button>
+    </form>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="shell">木作周末为虚构品牌，课程、讲师、班期与价格均为虚构示例数据。</div>
+</footer>
+
+<script src="src/schedule_data.js"></script>
+<script src="src/enroll_store.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var data = window.WOODSHOP_DATA;
+  var store = window.WoodshopStore;
+  var rows = data.rows;
+
+  var form = document.getElementById('enroll-form');
+  var notice = document.getElementById('form-notice');
+  var noticeText = document.getElementById('notice-text');
+  var nameInput = document.getElementById('field-name');
+  var phoneInput = document.getElementById('field-phone');
+  var sessionSelect = document.getElementById('field-session');
+  var levelSelect = document.getElementById('field-level');
+  var infoEl = document.getElementById('session-info');
+  var errorEls = {
+    name: document.getElementById('err-name'),
+    phone: document.getElementById('err-phone'),
+    session: document.getElementById('err-session'),
+    level: document.getElementById('err-level')
+  };
+
+  function param(name) {
+    var match = new RegExp('[?&]' + name + '=([^&#]*)').exec(window.location.search);
+    return match ? decodeURIComponent(match[1].replace(/\+/g, ' ')) : '';
+  }
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function optionValue(row) {
+    return row.course_id + '|' + row.session;
+  }
+
+  function optionText(row) {
+    return (
+      row.session +
+      '｜' +
+      row.start_date +
+      '｜' +
+      store.yuan(store.priceOf(row)) +
+      '｜余位 ' +
+      store.remaining(row)
+    );
+  }
+
+  // 36 个班期按课程分组；售罄班期的选项 disabled
+  function buildOptions() {
+    var current = sessionSelect.value;
+    while (sessionSelect.options.length > 1) {
+      sessionSelect.remove(1);
+    }
+    var groups = {};
+    var order = [];
+    rows.forEach(function (row) {
+      if (!groups[row.course_id]) {
+        groups[row.course_id] = { label: row.title + '（' + row.track + '）', rows: [] };
+        order.push(row.course_id);
+      }
+      groups[row.course_id].rows.push(row);
+    });
+    order.forEach(function (code) {
+      var group = el('optgroup');
+      group.label = groups[code].label;
+      groups[code].rows.forEach(function (row) {
+        var option = el('option', null, optionText(row));
+        option.value = optionValue(row);
+        if (store.remaining(row) <= 0) option.disabled = true;
+        group.appendChild(option);
+      });
+      sessionSelect.appendChild(group);
+    });
+    sessionSelect.value = current;
+  }
+
+  function selectedRow() {
+    var value = sessionSelect.value;
+    if (!value) return null;
+    var parts = value.split('|');
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i].course_id === parts[0] && rows[i].session === parts[1]) return rows[i];
+    }
+    return null;
+  }
+
+  function renderInfo() {
+    var row = selectedRow();
+    if (!row) {
+      infoEl.textContent = '选择班期后显示开课日、学费与余位';
+      return;
+    }
+    infoEl.textContent =
+      row.title +
+      ' · ' +
+      row.session +
+      ' · ' +
+      row.start_date +
+      ' 开课 · ' +
+      store.yuan(store.priceOf(row)) +
+      ' · 余位 ' +
+      store.remaining(row);
+  }
+
+  function setError(key, message) {
+    var node = errorEls[key];
+    if (message) {
+      node.textContent = message;
+      node.hidden = false;
+    } else {
+      node.textContent = '';
+      node.hidden = true;
+    }
+  }
+
+  function clearErrors() {
+    Object.keys(errorEls).forEach(function (key) {
+      setError(key, '');
+    });
+  }
+
+  function setNotice(kind, text) {
+    notice.className = 'notice ' + (kind === 'ok' ? 'is-ok' : 'is-error');
+    noticeText.textContent = text;
+    notice.hidden = false;
+  }
+
+  sessionSelect.addEventListener('change', function () {
+    setError('session', '');
+    renderInfo();
+  });
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    clearErrors();
+    var row = selectedRow();
+    var result = store.add({
+      name: nameInput.value,
+      phone: phoneInput.value,
+      courseId: row ? row.course_id : '',
+      session: row ? row.session : '',
+      level: levelSelect.value
+    });
+
+    if (result.ok) {
+      var record = result.record;
+      buildOptions();
+      sessionSelect.value = optionValue({ course_id: record.course_id, session: record.session });
+      renderInfo();
+      store.renderBadge();
+      setNotice(
+        'ok',
+        '报名成功：' +
+          record.title +
+          ' ' +
+          record.session +
+          '，实付 ' +
+          store.yuan(record.price_cents) +
+          '，该班期余位 ' +
+          store.remaining(rows.filter(function (item) {
+            return item.course_id === record.course_id && item.session === record.session;
+          })[0])
+      );
+      return;
+    }
+
+    if (result.code === 'INVALID') {
+      Object.keys(errorEls).forEach(function (key) {
+        setError(key, result.errors[key] || '');
+      });
+      notice.hidden = true;
+      return;
+    }
+
+    setNotice('error', result.message);
+  });
+
+  buildOptions();
+
+  // 从详情页带过来的班期（售罄班期不预选）
+  var wantCourse = param('course');
+  var wantSession = param('session');
+  if (wantCourse && wantSession) {
+    var wanted = rows.filter(function (row) {
+      return row.course_id === wantCourse && row.session === wantSession;
+    })[0];
+    if (wanted && store.remaining(wanted) > 0) {
+      sessionSelect.value = optionValue(wanted);
+    }
+  }
+
+  renderInfo();
+  store.renderBadge();
+})();
+</script>
+</body>
+</html>
