@@ -164,7 +164,7 @@
     var level = String(input.level == null ? '' : input.level);
     var row = courseId && session ? findRow(courseId, session) : null;
 
-    if (name.length < NAME_MIN || name.length > NAME_MAX || /\d/.test(name)) {
+    if (name.length < NAME_MIN || name.length > NAME_MAX || /[0-9\uFF10-\uFF19]/.test(name)) {
       errors.name = '请填写姓名：2–20 个字符，不含数字';
     }
     if (!PHONE_RE.test(phone)) {

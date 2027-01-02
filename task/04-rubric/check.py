@@ -910,6 +910,13 @@ class ModeRun:
         page.wait_for_timeout(60)
         self.m["err_mixed"] = page.evaluate(JS_ERRORS)
 
+        # 姓名含全角数字：与半角同样被拦，提示文案一致
+        page.fill("#field-name", "林小满１")
+        page.click("#submit-btn")
+        page.wait_for_timeout(60)
+        self.m["err_wide"] = page.evaluate(JS_ERRORS)
+        self.m["count_after_wide"] = page.evaluate(JS_COUNT)
+
         page.fill("#field-name", "林小满")
         page.click("#submit-btn")
         page.wait_for_timeout(60)
@@ -1258,7 +1265,7 @@ def evaluate(run: ModeRun) -> None:
                     "%s 提示文案不含「%s」" % (entry["id"], keyword),
                 )
 
-        for snapshot in ("err_empty", "err_mixed", "err_phone", "err_level"):
+        for snapshot in ("err_empty", "err_mixed", "err_wide", "err_phone", "err_level"):
             check_texts(m[snapshot])
 
         empty_map = error_map(m["err_empty"])
@@ -1274,6 +1281,16 @@ def evaluate(run: ModeRun) -> None:
             mixed_map == {"err-name": True, "err-phone": True, "err-session": False, "err-level": False},
             "姓名含数字、手机号错误时提示不符",
         )
+        wide_map = error_map(m["err_wide"])
+        run.check(
+            "F3",
+            wide_map == {"err-name": True, "err-phone": True, "err-session": False, "err-level": False},
+            "姓名含全角数字、手机号错误时提示不符",
+        )
+        half_text = [e["text"] for e in m["err_mixed"] if e["id"] == "err-name"][0]
+        wide_text = [e["text"] for e in m["err_wide"] if e["id"] == "err-name"][0]
+        run.check("F3", wide_text == half_text, "姓名含全角数字时的提示文案与半角不一致")
+        run.check("F3", m["count_after_wide"] == 0, "姓名含全角数字提交后记录条数变了")
         phone_map = error_map(m["err_phone"])
         run.check(
             "F3",
